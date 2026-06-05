@@ -12,11 +12,11 @@ Welcome to our submission for the **Redrob Intelligent Candidate Discovery & Ran
 
 ---
 
-## 🏆 Architecture Philosophy
+## Architecture Philosophy
 
-The ranking system was engineered to deliver **State-of-the-Art (SOTA) retrieval accuracy** while strictly adhering to the **5-minute CPU-only sandbox constraints**. 
+The hackathon presented a paradox: deliver State-of-the-Art (SOTA) retrieval accuracy using heavy Deep Learning, while strictly adhering to a hostile, air-gapped **5-minute CPU-only sandbox** with a 16GB RAM limit.
 
-To achieve this, we decoupled the architecture into two distinct engines: a heavy Offline ML Builder, and an ultra-lightweight Runtime Ranker.
+To solve this, we abandoned runtime inference. We decoupled our architecture into two distinct engines: an unconstrained **Offline ML Builder**, and an ultra-lightweight **Runtime Ranker**.
 
 ### 1. The Offline Engine (`build_manifest.py`)
 This script performs the heavy ML lifting without runtime constraints.
@@ -37,20 +37,23 @@ This is the script executed in the Hackathon Sandbox.
 
 ---
 
-## 🚀 Setup & Reproduction
+## Setup & Reproduction
 
-### Step 1: Build the Offline Manifest
-*Note: This step requires internet access to download model weights. We have already included the generated `.pkl` file in this repository so this step can be bypassed.*
-
-```bash
-pip install -r requirements-offline.txt
-python build_manifest.py
-```
-
-### Step 2: Generate the Submission CSV (The Sandbox Step)
-This is the single command required by the hackathon submission spec to reproduce the ranking inside the CPU-only sandbox.
+### Step 1: The Runtime Evaluation (For Hackathon Judges)
+This is the single command required by the hackathon submission spec to reproduce the ranking inside the strict CPU-only sandbox.
 
 ```bash
+# 1. Install lightweight runtime dependencies (pandas only)
 pip install -r requirements-runtime.txt
-python rank.py --candidates ../candidates.jsonl --out submission.csv
+
+# 2. Execute the engine
+python rank.py --candidates ./candidates.jsonl --out ./submission.csv
+``` 
+### Step 2: Build the Offline Manifest (Optional / Transparency)
+Note: We have already included the generated precomputed_manifest.pkl in this repository so this step can be bypassed by the judges. Executing this step requires internet access to download HuggingFace model weights.
 ```
+# 1. Install heavy ML dependencies (PyTorch, Transformers, BM25)
+pip install -r requirements-offline.txt
+
+# 2. Re-build the intelligence brain
+python build_manifest.py
